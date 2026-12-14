@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mwongozo">
+  <rect width="64" height="64" rx="14" fill="#17251f"/>
+  <path d="M12 45V20h7v4c2-3 5-5 9-5 5 0 8 2 10 6 2-4 6-6 11-6 7 0 11 5 11 13v13h-8V33c0-5-2-7-6-7-4 0-7 3-7 8v11h-8V33c0-5-2-7-6-7s-7 3-7 8v11z" fill="#d6e4d4"/>
+  <circle cx="53" cy="48" r="4" fill="#c86d4d"/>
+</svg>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — {{ c.title }}{% endblock %}
+{% block section %}{{ c.title }} / Project{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('course', c=c.slug) }}">← {{ c.title }}</a>
+<section class="project-hero">
+  <div class="course-kicker">PROJECT BRIEF <span class="kicker-dot"></span> {{ project.level }}</div>
+  <h1>{{ project.title }}</h1>
+  <p class="hero-copy">{{ project.brief }}</p>
+</section>
+<div class="project-detail-layout">
+  <main class="project-detail-main">
+    <section class="brief-section"><div class="section-overline"><span class="section-icon">◎</span><div><b>What you're building</b><small>Project requirements</small></div></div><ul class="brief-list">{% for item in project.requirements %}<li>{{ item }}</li>{% endfor %}</ul></section>
+    <section class="brief-section"><div class="section-overline"><span class="section-icon">▤</span><div><b>What to submit</b><small>Expected deliverables</small></div></div><ul class="brief-list">{% for item in project.deliverables %}<li>{{ item }}</li>{% endfor %}</ul></section>
+    <section class="brief-section"><div class="section-overline"><span class="section-icon">✧</span><div><b>Stretch goals</b><small>Take the project further</small></div></div><ul class="brief-list">{% for item in project.stretch %}<li>{{ item }}</li>{% endfor %}</ul></section>
+    <section class="brief-section acceptance-section"><div class="section-overline"><span class="section-icon">✓</span><div><b>Definition of done</b><small>Use this as your final review</small></div></div><ul class="brief-list">{% for item in project.acceptance %}<li>{{ item }}</li>{% endfor %}</ul></section>
+  </main>
+  <aside class="project-side-card"><div class="panel-label">PROJECT CHECKLIST</div><div class="project-side-symbol">✳</div><h3>Make the brief your own.</h3><p>Start with the required features. Add stretch goals only after the core behaviour works.</p>{% set project_id = 'project:' ~ c.slug ~ ':' ~ project.slug %}<label class="completion-check project-check"><input type="checkbox" data-progress-id="{{ project_id }}" {% if project_id in done %}checked{% endif %}><span class="custom-check"></span><span><b>Project completed</b><small>Mark when the definition of done is met</small></span></label><a class="button button-quiet button-full" href="{{ url_for('course', c=c.slug) }}">Return to curriculum</a></aside>
+</div>
+<section class="submission-panel">
+  <div class="section-heading compact-heading"><div><div class="eyebrow">YOUR PORTFOLIO</div><h2>Submit your project</h2><p class="section-subtitle">Save repository and demo links with a short reflection. The submission is saved in your local portfolio.</p></div></div>
+  <form method="post" class="submission-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>Git repository URL<input type="url" name="repo_url" placeholder="https://github.com/you/project" value="{{ submission.repo_url if submission else '' }}"></label>
+    <label>Live demo URL<input type="url" name="demo_url" placeholder="https://your-project.example" value="{{ submission.demo_url if submission else '' }}"></label>
+    <label>Notes about the work<textarea name="reflection" rows="4" maxlength="5000" placeholder="What approach did you take? What would you change next?">{{ submission.reflection if submission else '' }}</textarea></label>
+    <button class="button button-primary" type="submit">Save to my portfolio ↗</button>
+    {% if submission %}<span class="saved-note">Last saved {{ submission.submitted_at }}</span>{% endif %}
+  </form>
+</section>
+{% endblock %}

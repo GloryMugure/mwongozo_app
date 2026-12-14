@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Course library — Mwongozo{% endblock %}
+{% block section %}Course library{% endblock %}
+{% block body %}
+<section class="page-intro library-intro">
+  <div class="eyebrow"><span class="eyebrow-line"></span> COURSE CATALOGUE</div>
+  <h1>Choose what to study.</h1>
+  <p class="hero-copy">Each course combines explanations, practical exercises and projects. Pick a subject and work through it at your own pace.</p>
+  <div class="library-summary"><span><b>{{ courses|length }}</b> courses</span><span><b>{{ courses|sum(attribute='lesson_count') }}</b> lessons</span><span><b>{{ courses|sum(attribute='lab_count') }}</b> labs</span><span><b>{{ courses|sum(attribute='project_count') }}</b> projects</span></div>
+</section>
+<div class="library-toolbar">
+  <div><h2>All courses</h2><p class="section-subtitle">Filter by subject, then open a course to see its lessons and projects.</p></div>
+  <div class="filter-control"><label for="category-filter">Subject</label><select id="category-filter"><option value="all">All topics</option>{% for category in categories %}<option value="{{ category|lower }}">{{ category }}</option>{% endfor %}</select></div>
+</div>
+<div class="library-grid" id="library-grid">
+  {% for c in courses %}
+  <a class="library-card searchable" href="{{ url_for('course', c=c.slug) }}" data-category="{{ c.category|lower }}" data-search="{{ (c.title ~ ' ' ~ c.category ~ ' ' ~ c.blurb ~ ' ' ~ c.skills|join(' '))|lower }}">
+    <div class="library-card-head"><span class="course-icon course-icon-{{ loop.index0 % 8 }}">{{ c.title[:2]|upper }}</span><span class="level-pill">{{ c.level }}</span></div>
+    <div class="course-category">{{ c.category }}</div>
+    <h3>{{ c.title }}</h3><p>{{ c.blurb }}</p>
+    <div class="skill-chips">{% for skill in c.skills[:3] %}<span>{{ skill }}</span>{% endfor %}</div>
+    <div class="library-card-bottom"><span>{{ c.lesson_count }} lessons · {{ c.lab_count }} labs · {{ c.project_count }} projects</span><b>{{ course_pct(c) }}%</b></div>
+    <div class="catalog-progress"><span style="width:{{ course_pct(c) }}%"></span></div>
+  </a>
+  {% endfor %}
+</div>
+<div class="search-empty" id="search-empty-library" hidden>No courses match. Try a different subject or search term.</div>
+{% endblock %}

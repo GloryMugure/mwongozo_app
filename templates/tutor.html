@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}AI tutor — Mwongozo{% endblock %}
+{% block section %}AI tutor{% endblock %}
+{% block body %}
+<section class="tutor-page-head">
+  <div>
+    <div class="section-overline">CODING HELP · COURSE GUIDANCE</div>
+    <h1>Ask the tutor</h1>
+    <p>Work through programming questions, understand course topics, or bring a stubborn error to the conversation.</p>
+  </div>
+  <a class="button button-quiet" href="{{ url_for('tutor', course=selected_course.slug, lesson=lesson_number) if selected_course and lesson_number else url_for('tutor') }}">＋ New conversation</a>
+</section>
+
+<div class="tutor-layout" data-tutor-root
+     data-api-url="{{ url_for('tutor_chat') }}"
+     data-course="{{ selected_course.slug if selected_course else (conversation['course_slug'] if conversation and conversation['course_slug'] else '') }}"
+     data-lesson="{{ lesson_number or '' }}"
+     data-conversation="{{ conversation['id'] if conversation else '' }}"
+     data-remaining="{{ remaining_today }}"
+     data-configured="{{ 'true' if ai_configured else 'false' }}">
+  <aside class="tutor-history-panel">
+    <a class="tutor-new-chat" href="{{ url_for('tutor', course=selected_course.slug, lesson=lesson_number) if selected_course and lesson_number else url_for('tutor') }}">＋ Start a new chat</a>
+    <div class="tutor-history-label">RECENT CONVERSATIONS</div>
+    {% if conversations %}
+      <nav class="tutor-history-list" aria-label="Previous tutor conversations">
+      {% for item in conversations %}
+        <a class="tutor-history-item {% if conversation and conversation['id'] == item['id'] %}active{% endif %}" href="{{ url_for('tutor', conversation=item['id']) }}">
+          <span class="tutor-history-icon">◷</span><span><b>{{ item['title'] }}</b><small>{{ course_titles.get(item['course_slug'], 'Course discussion') if item['course_slug'] else 'Coding question' }}</small></span>
+        </a>
+      {% endfor %}
+      </nav>
+    {% else %}
+      <p class="tutor-history-empty">Your conversations will appear here.</p>
+    {% endif %}
+    <div class="tutor-privacy-note"><b>Your API key stays private.</b><span>Questions and selected lesson excerpts are sent to Google Gemini to generate replies. Chat history is saved to your Mwongozo account here; never include passwords, API keys, or private data.</span></div>
+  </aside>
+
+  <section class="tutor-chat-panel" aria-label="AI tutor chat">
+    <header class="tutor-chat-header">
+      <div class="tutor-avatar">m<span>✳</span></div>
+      <div class="tutor-chat-heading"><b>Mwongozo Tutor</b><small>{% if ai_configured %}Connected · {{ ai_model }}{% else %}API key required to start{% endif %}</small></div>
+      {% if selected_course %}<span class="tutor-context-pill">{{ selected_course.title }}{% if lesson_number %} · Lesson {{ lesson_number }}{% endif %}</span>{% endif %}
+    </header>
+
+    {% if not ai_configured %}
+      <div class="tutor-setup-notice" role="status">
+        <div class="tutor-setup-icon">⌘</div>
+        <div><b>Connect your Gemini API key</b><p>The chat is ready, but the server doesn't have an API key yet. Add it to the private <code>.env</code> file in the Mwongozo folder, then restart Flask.</p><pre>GEMINI_API_KEY=your_new_gemini_api_key
+        MWONGOZO_AI_MODEL=gemini-4-hydrogen</pre><small>Never paste your key into this chat or a browser form. See <code>.env.example</code> and the README for setup.</small></div>
+      </div>
+    {% endif %}
+
+    <div class="tutor-messages" id="tutor-messages" aria-live="polite" aria-relevant="additions text">
+      {% if not messages %}
+        <div class="tutor-welcome" id="tutor-welcome">
+          <div class="tutor-welcome-mark">m<span>✳</span></div>
+          <h2>What are you working on?</h2>
+          <p>Ask about Python, JavaScript, databases, algorithms, debugging, or any topic in the course library.</p>
+          <div class="tutor-prompt-grid">
+            <button type="button" data-tutor-prompt="Explain the difference between a list and a tuple in Python, with examples.">Explain a concept <span>→</span></button>
+            <button type="button" data-tutor-prompt="Help me debug this code. Ask me for the error or output you need.">Debug some code <span>→</span></button>
+            <button type="button" data-tutor-prompt="Give me a small practice exercise on functions, with hints but not the solution.">Give me practice <span>→</span></button>
+            <button type="button" data-tutor-prompt="Help me understand the current course material and connect it to a practical example.">Review course material <span>→</span></button>
+          </div>
+        </div>
+      {% else %}
+        {% for message in messages %}
+          <article class="tutor-message {{ 'from-user' if message['role'] == 'user' else 'from-assistant' }}">
+            <div class="tutor-message-label">{{ 'YOU' if message['role'] == 'user' else 'MWONGOZO TUTOR' }}</div>
+            <div class="tutor-message-content" data-format-markdown>{{ message['content'] }}</div>
+            <time>{{ message['created_at'] }}</time>
+          </article>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if remaining_today <= 0 and ai_configured %}<div class="tutor-error" role="status">This account has used its {{ daily_limit }} AI questions for the rolling 24-hour period. The allowance resets automatically.</div>{% endif %}
+    <div class="tutor-error" id="tutor-error" role="alert" hidden></div>
+    <form class="tutor-composer" id="tutor-form">
+      <label class="visually-hidden" for="tutor-input">Your coding question</label>
+      <textarea id="tutor-input" rows="3" maxlength="7000" placeholder="Ask a coding question, paste an error, or describe what you're trying to build…" {% if not ai_configured or remaining_today <= 0 %}disabled{% endif %}></textarea>
+      <div class="tutor-composer-bottom"><span>Enter to send · Shift + Enter for a new line</span><button class="button button-primary" id="tutor-send" type="submit" {% if not ai_configured or remaining_today <= 0 %}disabled{% endif %}>Send question ↗</button></div>
+    </form>
+    <div class="tutor-chat-footer"><span>AI can make mistakes. Test code before using it in real projects.</span><span id="tutor-usage">{{ remaining_today }} of {{ daily_limit }} questions left in the rolling 24-hour window</span></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='tutor.js') }}" defer></script>{% endblock %}

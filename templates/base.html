@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18251f">
+  <meta name="description" content="A local workspace for programming courses, practical labs, study notes and projects.">
+  <title>{% block title %}Mwongozo — Programming study workspace{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app-frame">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand-lockup" href="{{ url_for('home') }}" aria-label="Mwongozo home">
+      <span class="brand-mark">m<span>.</span></span>
+      <span class="brand-word">mwongozo<small>COURSES · LABS · PROJECTS</small></span>
+    </a>
+
+    {% if current_user %}
+      <div class="sidebar-section-label">Workspace</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint in ('home','dashboard') %}active{% endif %}"><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+        <a href="{{ url_for('library') }}" class="nav-link {% if request.endpoint in ('library','course','lesson','lab_workspace','project','module_quiz','final_exam') %}active{% endif %}"><span class="nav-icon">▤</span><span>Course library</span><span class="nav-count">{{ course_count }}</span></a>
+        <a href="{{ url_for('tutor') }}" class="nav-link {% if request.endpoint in ('tutor','tutor_chat') %}active{% endif %}"><span class="nav-icon">✳</span><span>AI tutor</span></a>
+        <a href="{{ url_for('home') }}#roadmaps" class="nav-link {% if request.endpoint == 'path' %}active{% endif %}"><span class="nav-icon">⌁</span><span>Learning paths</span></a>
+        <a href="{{ url_for('portfolio') }}" class="nav-link {% if request.endpoint == 'portfolio' %}active{% endif %}"><span class="nav-icon">▣</span><span>My portfolio</span></a>
+        <a href="{{ url_for('study_tools') }}" class="nav-link {% if request.endpoint == 'study_tools' %}active{% endif %}"><span class="nav-icon">✎</span><span>Notes & revision</span></a>
+        <a href="{{ url_for('certificates') }}" class="nav-link {% if request.endpoint in ('certificates', 'certificate', 'certificate_view') %}active{% endif %}"><span class="nav-icon">✧</span><span>Certificates</span></a>
+      </nav>
+      <div class="sidebar-section-label sidebar-label-spaced">Your learning</div>
+      <a class="sidebar-feature" href="{{ url_for('course', c='python-from-zero-to-builder') }}"><span class="feature-dot"></span><span><b>Python track</b><small>Start with the fundamentals</small></span><span class="feature-arrow">↗</span></a>
+      <div class="sidebar-progress"><div class="progress-heading"><span>Overall progress</span><strong id="overall-value">{{ overall }}%</strong></div><div class="progress-track"><span id="overall-bar" style="width:{{ overall }}%"></span></div><small>Across lessons, labs and roadmaps</small></div>
+      <div class="sidebar-bottom"><div class="local-note"><span class="local-indicator"></span><span><b>Account synced locally</b><small>Progress is saved to this account</small></span></div></div>
+    {% else %}
+      <div class="sidebar-section-label">Explore</div>
+      <nav class="side-nav" aria-label="Public navigation">
+        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"><span class="nav-icon">⌂</span><span>Overview</span></a>
+        <a href="{{ url_for('library') }}" class="nav-link {% if request.endpoint == 'library' %}active{% endif %}"><span class="nav-icon">▤</span><span>Course library</span><span class="nav-count">{{ course_count }}</span></a>
+      </nav>
+      <div class="sidebar-account-prompt"><b>Keep your place.</b><p>Create an account to save course progress, quiz results, notes and certificates.</p><a class="button button-primary button-full" href="{{ url_for('signup') }}">Create account</a><a class="sidebar-login-link" href="{{ url_for('login') }}">Already registered? Sign in</a></div>
+      <div class="sidebar-bottom"><div class="local-note"><span class="local-indicator"></span><span><b>Local learning library</b><small>Browse courses before signing in</small></span></div></div>
+    {% endif %}
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+      <div class="breadcrumb"><span class="breadcrumb-muted">Mwongozo</span><span class="crumb-slash">/</span><span>{% block section %}Overview{% endblock %}</span></div>
+      <div class="topbar-actions">
+        <label class="global-search" for="global-search"><span class="search-icon">⌕</span><input id="global-search" type="search" aria-label="Filter the current page" placeholder="Filter this page…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle colour theme" title="Toggle theme">◐</button>
+        {% if current_user %}
+          <div class="account-control"><span class="account-avatar">{{ current_user['display_name'][0]|upper }}</span><span class="account-display-name">{{ current_user['display_name'] }}</span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="account-signout" type="submit">Sign out</button></form></div>
+        {% else %}
+          <div class="guest-account-actions"><a href="{{ url_for('login') }}">Sign in</a><a class="button button-primary" href="{{ url_for('signup') }}">Create account</a></div>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="page-shell">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash-message {{ category }}" role="status">{{ message }}</div>{% endfor %}{% endwith %}
+      {% block body %}{% endblock %}
+      <footer class="page-footer"><span>mwongozo <i>·</i> Learning workspace</span><span>{% if current_user %}Progress is saved to your account on this installation.{% else %}Create an account to keep your learning record.{% endif %}</span></footer>
+    </main>
+  </div>
+</div>
+<div class="sidebar-scrim" id="sidebar-scrim"></div>
+{% if current_user %}
+<div class="tutor-widget" data-tutor-widget
+     data-state-url="{{ url_for('tutor_widget_state') }}"
+     data-api-url="{{ url_for('tutor_chat') }}"
+     data-tutor-page="{{ url_for('tutor') }}"
+     data-course="{{ request.view_args.get('c', '') if request.view_args else '' }}"
+     data-lesson="{{ request.view_args.get('n', '') if request.view_args else '' }}"
+     data-csrf="{{ csrf_token() }}">
+  <section class="tutor-widget-panel" id="tutor-widget-panel" aria-label="Mwongozo AI chat" aria-hidden="true" hidden>
+    <header class="tutor-widget-header">
+      <div class="tutor-widget-brand">
+        <span class="tutor-widget-avatar" aria-hidden="true">m<span>·</span></span>
+        <span><b>Mwongozo Tutor</b><small data-widget-status>Ask about code or your course</small></span>
+      </div>
+      <div class="tutor-widget-header-actions">
+        <button type="button" class="tutor-widget-new" data-widget-new aria-label="Start a new conversation" title="New conversation">＋</button>
+        <a href="{{ url_for('tutor') }}" class="tutor-widget-expand" aria-label="Open full tutor page" title="Open full chat">↗</a>
+        <button type="button" class="tutor-widget-close" data-widget-close aria-label="Close chat">×</button>
+      </div>
+    </header>
+    <div class="tutor-widget-context" data-widget-context hidden></div>
+    <div class="tutor-widget-messages" data-widget-messages aria-live="polite" aria-relevant="additions text">
+      <div class="tutor-widget-loading">Opening your conversation…</div>
+    </div>
+    <div class="tutor-widget-error" data-widget-error role="alert" hidden></div>
+    <form class="tutor-widget-composer" data-widget-form>
+      <label class="visually-hidden" for="tutor-widget-input">Ask Mwongozo Tutor a question</label>
+      <textarea id="tutor-widget-input" data-widget-input rows="2" maxlength="7000" placeholder="Ask a coding question…" disabled></textarea>
+      <div class="tutor-widget-composer-bottom">
+        <span>Enter to send · Shift + Enter for a new line</span>
+        <button type="submit" data-widget-send disabled aria-label="Send message">↑</button>
+      </div>
+    </form>
+    <footer class="tutor-widget-footer"><span>AI can make mistakes. Test code before using it.</span><span data-widget-usage></span></footer>
+  </section>
+  <button type="button" class="tutor-widget-launcher" data-widget-toggle aria-expanded="false" aria-controls="tutor-widget-panel" aria-label="Open Mwongozo AI tutor" title="Ask Mwongozo Tutor">
+    <span class="tutor-widget-launcher-icon" aria-hidden="true">✳</span>
+    <span class="tutor-widget-launcher-label">Ask Mwongozo</span>
+  </button>
+</div>
+<script src="{{ url_for('static', filename='tutor-widget.js') }}" defer></script>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

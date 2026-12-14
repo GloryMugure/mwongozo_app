@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Certificate · {{ c.title }}{% endblock %}
+{% block section %}Course certificate{% endblock %}
+{% block body %}
+<div class="certificate-actions"><a class="back-link" href="{{ url_for('course', c=c.slug) }}">← {{ c.title }}</a><button class="button button-primary" type="button" onclick="window.print()">Print / Save as PDF ↗</button></div>
+<section class="certificate-sheet">
+  <div class="certificate-border"></div>
+  <div class="certificate-brand">MWONGOZO <span>STUDY · PRACTISE · BUILD</span></div>
+  <div class="certificate-kicker">CERTIFICATE OF COMPLETION</div>
+  <h1>Course completion</h1>
+  <p class="certificate-intro">This record confirms completion of the course requirements for</p>
+  <h2>{{ c.title }}</h2>
+  <p class="certificate-description">The learner completed all {{ c.lesson_count }} lessons and practical labs and passed the final course examination with a score of at least 80%.</p>
+  <div class="certificate-award">ISSUED BY MWONGOZO</div>
+  <div class="certificate-bottom"><div><b>{{ cert.issued_at[:10] }}</b><small>Date issued</small></div><div class="signature">Mwongozo<br><small>Learning record</small></div><div><b>{{ cert.certificate_code }}</b><small>Certificate ID</small></div></div>
+  <div class="certificate-disclaimer">Locally issued learning record · This certificate is stored in this Mwongozo installation and is not an accredited qualification.</div>
+</section>
+{% endblock %}

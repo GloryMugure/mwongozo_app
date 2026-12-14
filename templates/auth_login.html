@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Mwongozo{% endblock %}
+{% block section %}Sign in{% endblock %}
+{% block body %}
+<section class="auth-layout auth-login-layout">
+  <div class="auth-intro">
+    <div class="eyebrow"><span class="eyebrow-line"></span> WELCOME BACK</div>
+    <h1>Your work is here.<br><em>Keep going.</em></h1>
+    <p class="hero-copy">Sign in to continue your courses, return to saved labs and see what is ready for revision.</p>
+    <a class="text-link auth-browse-link" href="{{ url_for('library') }}">Browse the course library first <span>→</span></a>
+  </div>
+  <form class="auth-card" method="post" action="{{ url_for('login') }}" autocomplete="on">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="auth-card-heading"><span class="auth-card-mark">m.</span><div><h2>Sign in to Mwongozo</h2><p>Use the email and password for your account.</p></div></div>
+    <label for="login_email">Email address</label>
+    <input id="login_email" name="email" type="email" maxlength="254" autocomplete="username" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required autofocus>
+    <label for="login_password">Password</label>
+    <input id="login_password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+    <label class="remember-row"><input type="checkbox" name="remember" checked> Keep me signed in on this device</label>
+    <button class="button button-primary button-full auth-submit" type="submit">Sign in <span>↗</span></button>
+    <p class="auth-switch">New to Mwongozo? <a href="{{ url_for('signup', next=next_url) if next_url else url_for('signup') }}">Create an account</a></p>
+    <p class="auth-footnote">Forgot your password? This local edition has no email-based reset service. Keep a safe copy of your password.</p>
+  </form>
+</section>
+{% endblock %}

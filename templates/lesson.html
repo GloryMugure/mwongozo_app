@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — {{ c.title }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='lesson-tools.js') }}" defer></script>{% endblock %}
+{% block section %}{{ c.title }} / Lesson {{ n }}{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('course', c=c.slug) }}">← {{ c.title }}</a>
+<div class="lesson-progress-heading"><span>{{ lesson.module }}</span><span>LESSON {{ '%02d'|format(n) }} / {{ c.lesson_count }}</span></div>
+<div class="lesson-progress-track"><span style="width:{{ (n / c.lesson_count * 100)|round }}%"></span></div>
+<div class="lesson-layout">
+  <article class="lesson-main">
+    <div class="lesson-title-row"><div><div class="course-kicker">{{ lesson.level }} <span class="kicker-dot"></span> {{ lesson.minutes }} MIN READ</div><h1>{{ lesson.title }}</h1></div><span class="lesson-number-large">{{ '%02d'|format(n) }}</span></div>
+    <div class="lesson-explanation"><p>{{ lesson.body|inline_code }}</p></div>
+
+    <section class="lesson-section">
+      <div class="section-overline"><span class="section-icon">⌘</span><div><b>See it in action</b><small>A short example</small></div></div>
+      <div class="code-window"><div class="code-window-bar"><span class="code-dots"><i></i><i></i><i></i></span><span>example.{{ 'py' if c.slug in ('python-from-zero-to-builder','flask-web-apps','data-structures-algorithms-python','cybersecurity-foundations') else ('js' if c.slug in ('javascript-foundations','react-application-development','nodejs-cli-tools','typescript-application-development') else ('html' if c.slug == 'html-accessible-web' else ('css' if c.slug == 'css-layout-responsive' else 'txt')))  }}</span><button class="copy-code" type="button">Copy code</button></div><pre><code>{{ lesson.code }}</code></pre></div>
+    </section>
+
+    <section class="lab-panel">
+      <div class="lab-panel-header"><div><span class="lab-label"><span>✳</span> PRACTICAL EXERCISE</span><h2>Try it yourself.</h2></div><span class="lab-duration">~{{ lesson.minutes + 15 }} min</span></div>
+      <a class="button button-primary workspace-launch" href="{{ url_for('lab_workspace', c=c.slug, n=n) }}">Open interactive lab workspace ↗</a>
+      <p class="lab-instructions">{{ lesson.lab }}</p>
+      <div class="lab-success"><span class="success-mark">✓</span><div><b>Check your result</b><p>{{ lesson.expected }}</p></div></div>
+      <div class="lab-tools">
+        <button class="tool-toggle" type="button" data-reveal="lab-hint"><span>Hint</span> Show a hint <span class="toggle-plus">＋</span></button>
+        <div class="reveal-content" id="lab-hint" hidden>{{ lesson.hint }}</div>
+        <button class="tool-toggle" type="button" data-reveal="lab-solution"><span>Solution</span> Show a worked solution <span class="toggle-plus">＋</span></button>
+        <div class="reveal-content solution-content" id="lab-solution" hidden><p>Use this to compare your approach after attempting the lab.</p><pre><code>{{ lesson.solution }}</code></pre><button class="copy-code inline-copy" type="button">Copy solution</button></div>
+      </div>
+      {% set lab_id = 'lab:' ~ c.slug ~ ':' ~ n %}
+      <div class="lab-complete-row"><label class="completion-check"><input type="checkbox" data-progress-id="{{ lab_id }}" {% if lab_id in done %}checked{% endif %}><span class="custom-check"></span><span><b>I completed the lab</b><small>Mark the exercise complete when your solution meets the criteria</small></span></label><span class="saved-note" data-saved-note>Progress saves automatically</span></div>
+    </section>
+
+    <div class="lesson-tutor-link"><span>Need another explanation or help debugging?</span><a class="button button-quiet" href="{{ url_for('tutor', course=c.slug, lesson=n) }}">Ask the AI tutor ↗</a></div>
+
+    <section class="personal-study-panel">
+      <div class="section-overline"><span class="section-icon">✎</span><div><b>Notes and revision</b><small>Notes and review reminders saved with your local profile</small></div></div>
+      <label for="lesson-note">Personal notes</label>
+      <textarea id="lesson-note" rows="5" maxlength="12000" placeholder="Write your own explanation, add examples or record questions...">{{ note.body if note else '' }}</textarea>
+      <div class="study-tool-actions">
+        <button class="button button-primary" type="button" id="save-note" data-course="{{ c.slug }}" data-lesson="{{ n }}">Save notes</button>
+        <button class="button button-quiet" type="button" id="bookmark-lesson" data-course="{{ c.slug }}" data-lesson="{{ n }}">{{ 'Remove bookmark' if bookmarked else 'Bookmark lesson' }}</button>
+        <button class="button button-quiet" type="button" id="queue-revision" data-course="{{ c.slug }}" data-lesson="{{ n }}">{{ 'Reset revision reminder' if in_revision else 'Add to revision queue' }}</button>
+        <span class="saved-note" id="study-tool-status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="lesson-complete-row">
+      {% set lesson_id = 'lesson:' ~ c.slug ~ ':' ~ n %}
+      <label class="completion-check lesson-check"><input type="checkbox" data-progress-id="{{ lesson_id }}" {% if lesson_id in done %}checked{% endif %}><span class="custom-check"></span><span><b>Mark lesson as complete</b><small>Tick this when you're comfortable with the concept</small></span></label>
+      <div class="lesson-pagination">
+        {% if previous %}<a class="button button-quiet" href="{{ url_for('lesson', c=c.slug, n=n-1) }}">← Previous</a>{% endif %}
+        {% if following %}<a class="button button-primary" href="{{ url_for('lesson', c=c.slug, n=n+1) }}">Next lesson →</a>{% else %}<a class="button button-primary" href="{{ url_for('course', c=c.slug) }}">Back to course →</a>{% endif %}
+      </div>
+    </section>
+  </article>
+  <aside class="lesson-aside">
+    <div class="lesson-aside-card"><div class="panel-label">IN THIS COURSE</div><h3>{{ c.title }}</h3><div class="aside-progress"><span style="width:{{ course_pct(c) }}%"></span></div><b>{{ course_pct(c) }}% complete</b>
+      <div class="lesson-aside-list">{% for item in c.lesson_list %}{% set item_lesson_id = 'lesson:' ~ c.slug ~ ':' ~ item.number %}{% set item_lab_id = 'lab:' ~ c.slug ~ ':' ~ item.number %}<a class="{% if item.number == n %}current{% endif %}" href="{{ url_for('lesson', c=c.slug, n=item.number) }}"><span>{% if item_lesson_id in done and item_lab_id in done %}✓{% else %}{{ '%02d'|format(item.number) }}{% endif %}</span>{{ item.title }}</a>{% endfor %}</div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

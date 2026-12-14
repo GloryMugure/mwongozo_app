@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} roadmap — Mwongozo{% endblock %}
+{% block section %}{{ name }} roadmap{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('home') }}#roadmaps">← All roadmaps</a>
+<section class="path-hero">
+  <div class="eyebrow"><span class="eyebrow-line"></span> SKILL MAP</div>
+  <h1>{{ name }}<br><em>one stage at a time.</em></h1>
+  <p class="hero-copy">A working list of the concepts used in this area. Finish the checkpoints in a stage to open the next one. Follow the linked courses when you want a full lesson and exercise.</p>
+  <div class="path-summary"><div><strong>{{ plan.values()|map('length')|sum }}</strong><span>Checkpoints</span></div><div><strong>{{ plan|length }}</strong><span>Learning stages</span></div><div><strong id="path-pct">{{ path_pct(p) }}%</strong><span>Completed</span></div></div>
+  <div class="path-progress-track"><span id="path-bar" style="width:{{ path_pct(p) }}%"></span></div>
+  {% if prerequisite_paths %}<div class="path-prerequisite-note"><b>Recommended background:</b> {% for prereq in prerequisite_paths %}<a href="{{ url_for('path', p=prereq) }}">{{ names[prereq] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}. These paths are recommendations, not hard barriers.</div>{% endif %}
+</section>
+{% if not current_user %}<div class="account-preview-notice"><span>◌</span><p><b>Browsing a roadmap</b> Sign in or create an account to mark checkpoints and keep your progress.</p><a href="{{ url_for('signup') }}">Create account ↗</a></div>{% endif %}
+<section class="path-stage-list">
+  <div class="section-heading compact-heading"><div><div class="eyebrow">THE CHECKLIST</div><h2>Work through the stages</h2><p class="section-subtitle">Complete checkpoints in any order within a stage. The next stage opens when all of them are done.</p></div><span class="section-index">{{ plan|length }} STAGES</span></div>
+  {% for stage, topics in plan.items() %}
+  <section class="path-stage-card">
+    <div class="path-stage-head"><div class="stage-badge">{{ '%02d'|format(loop.index) }}</div><div><span class="stage-overline">STAGE {{ '%02d'|format(loop.index) }}</span><h3>{{ stage }}</h3></div><span class="stage-topic-count">{{ topics|length }} checkpoints</span></div>
+    <div class="path-node-grid">
+      {% for topic in topics %}{% set id = 'roadmap:' ~ p ~ ':' ~ slug(topic) %}{% set required = dependencies.get(id, []) %}{% set missing = required|reject('in', done)|list %}{% set locked = missing|length > 0 %}
+      <label class="path-node searchable {% if id in done %}node-complete{% endif %} {% if locked %}node-locked{% endif %}" data-search="{{ topic|lower }}" {% if locked %}title="Complete every checkpoint in the previous stage to unlock this one"{% endif %}><input type="checkbox" data-progress-id="{{ id }}" data-required="{{ required|join('|') }}" {% if id in done %}checked{% endif %} {% if locked or not current_user %}disabled{% endif %}><span class="node-check" data-number="{{ '%02d'|format(loop.index) }}">{% if id in done %}✓{% elif locked %}⌑{% else %}{{ '%02d'|format(loop.index) }}{% endif %}</span><span>{{ topic }}{% if locked %}<small class="node-prerequisite">Requires all previous-stage checkpoints</small>{% endif %}</span><span class="node-state">{% if not current_user %}Sign in to track{% elif id in done %}Done{% elif locked %}Locked{% else %}Mark done{% endif %}</span></label>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</section>
+{% if related_courses %}
+<section class="related-path-courses">
+  <div class="section-heading compact-heading"><div><div class="eyebrow">RELATED COURSES</div><h2>Study these subjects in more detail</h2><p class="section-subtitle">These courses include explanations, exercises and projects related to this map.</p></div></div>
+  <div class="related-course-grid">
+    {% for c in related_courses %}
+    <a class="related-course-card" href="{{ url_for('course', c=c.slug) }}"><span class="related-course-icon">{{ c.title[:2]|upper }}</span><span><b>{{ c.title }}</b><small>{{ c.lesson_count }} lessons · {{ c.lab_count }} labs</small></span><span class="related-arrow">↗</span></a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+<div class="path-next-step"><div><span class="course-kicker">PUT IT INTO PRACTICE</span><h2>Turn a checklist into working knowledge.</h2><p>Open a related course to study the concepts, try the labs and build something you can keep.</p></div><a class="button button-primary" href="{{ url_for('library') }}">Explore all courses ↗</a></div>
+{% endblock %}

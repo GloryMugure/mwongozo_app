@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My certificates — Mwongozo{% endblock %}
+{% block section %}Certificates{% endblock %}
+{% block body %}
+<section class="page-intro"><div class="eyebrow"><span class="eyebrow-line"></span> COMPLETED COURSES</div><h1>Certificates.</h1><p class="hero-copy">Printable records for courses you have completed in this installation.</p></section>
+{% if entries %}
+<div class="certificate-list">
+  {% for entry in entries %}
+  <article class="certificate-list-card">
+    <div class="certificate-list-symbol">✧</div>
+    <div class="certificate-list-info"><span>{{ entry.course.category }} · Issued {{ entry.certificate.issued_at[:10] }}</span><h2>{{ entry.course.title }}</h2><small>Certificate ID · {{ entry.certificate.certificate_code }}</small></div>
+    <a class="button button-primary" href="{{ url_for('certificate_view', code=entry.certificate.certificate_code) }}">View / print ↗</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state large-empty"><div class="empty-icon">✧</div><h2>No certificates yet.</h2><p>Finish every lesson and lab in a course, then score at least 80% on its final examination.</p><a class="button button-primary" href="{{ url_for('library') }}">Choose a course →</a></div>
+{% endif %}
+<div class="certificate-note">Mwongozo certificates are locally issued learning records, not accredited qualifications.</div>
+{% endblock %}

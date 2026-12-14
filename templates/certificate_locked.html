@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Certificate requirements · {{ c.title }}{% endblock %}
+{% block section %}Certificate requirements{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('course', c=c.slug) }}">← {{ c.title }}</a>
+<section class="certificate-locked"><div class="certificate-seal">MW</div><div class="eyebrow">COURSE CERTIFICATE</div><h1>Complete the remaining requirements.</h1><p class="hero-copy">Finish every lesson and practical lab, then score at least 80% on the final exam. Projects are optional and do not affect certification.</p><div class="certificate-requirements"><div><span>Lessons and labs</span><b>{{ completed }} / {{ total }}</b><div class="progress-track"><span style="width:{{ (completed / total * 100)|round if total else 0 }}%"></span></div></div><div><span>Final examination</span><b>{{ (exam.score|string + '%') if exam else 'Not attempted' }}</b><small>{{ 'Passed' if exam and exam.passed else 'Pass mark: 80%' }}</small></div></div><div class="hero-actions"><a class="button button-primary" href="{{ url_for('course', c=c.slug) }}">Continue course →</a><a class="button button-quiet" href="{{ url_for('final_exam', c=c.slug) }}">Final exam ↗</a></div></section>
+{% endblock %}

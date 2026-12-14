@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Lab workspace · {{ lesson.title }}{% endblock %}
+{% block section %}{{ c.title }} / Lab workspace{% endblock %}
+{% block head %}{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('lesson', c=c.slug, n=n) }}">← Back to lesson</a>
+<section class="workspace-heading"><div><div class="course-kicker">PRACTICAL EXERCISE <span class="kicker-dot"></span> {{ c.title }}</div><h1>{{ lesson.title }}</h1><p class="hero-copy">Read the brief, write a solution and check it against the requirements.</p></div><div class="workspace-meta"><span>{{ lesson.minutes + 15 }} min estimate</span><span>{{ lesson.level }}</span></div></section>
+<div class="lesson-tutor-link"><span>Stuck on this exercise?</span><a class="button button-quiet" href="{{ url_for('tutor', course=c.slug, lesson=n) }}">Ask the AI tutor ↗</a></div>
+<div class="workspace-layout">
+  <aside class="workspace-instructions">
+    <div class="panel-label">THE TASK</div><h2>Start with a blank page.</h2><p>{{ lesson.lab }}</p>
+    <div class="workspace-criteria"><b>Acceptance criteria</b><p>{{ lesson.expected }}</p></div>
+    <div class="workspace-tip"><b>Stuck?</b><p>{{ lesson.hint }}</p></div>
+    <a class="text-link" href="{{ url_for('lesson', c=c.slug, n=n) }}#lab-solution">Review the worked solution →</a>
+  </aside>
+  <section class="editor-panel" data-runner="{{ runner }}">
+    <div class="editor-toolbar"><div><span class="editor-live-dot"></span><b>Editor</b><small>{{ 'Python · isolated browser runtime' if runner == 'python' else ('JavaScript · sandboxed preview' if runner == 'javascript' else ('HTML preview' if runner == 'html' else ('CSS preview' if runner == 'css' else 'Local editor mode'))) }}</small></div><div class="editor-actions"><button type="button" class="button button-quiet" id="reset-editor">Reset</button><button type="button" class="button button-primary" id="run-editor" {% if runner == 'offline' %}disabled{% endif %}>Run code ▶</button></div></div>
+    <textarea id="lab-editor" data-course="{{ c.slug }}" data-lesson="{{ n }}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor">{{ starter_code }}</textarea>
+    {% if runner == 'python' %}
+      <label class="stdin-control" for="lab-stdin">Program input <small>Optional · one line per input() prompt</small><textarea id="lab-stdin" rows="2" placeholder="Type input values on separate lines..."></textarea></label>
+      <label class="file-control" for="lab-files">Add input files <small>CSV, JSON, TXT or LOG · files stay in this browser session</small><input id="lab-files" type="file" multiple accept=".csv,.json,.txt,.log,text/csv,application/json,text/plain"></label>
+      <small class="file-selection" id="lab-file-selection">{% if c.slug == 'data-analysis-pandas' %}Sample datasets are preloaded for this course. You can add your own files too.{% else %}Upload files your program needs to read.{% endif %}</small>
+    {% endif %}
+    <div class="output-header"><b>Output</b><span id="run-status" aria-live="polite">Ready when you are</span></div><pre class="lab-output" id="lab-output">{% if runner == 'offline' %}This language currently uses local execution. Copy your solution into your local compiler or runtime and follow the run instructions below.{% else %}Run your code to see the output here.{% endif %}</pre>
+    {% if runner == 'python' %}<div class="lab-visualization" id="lab-visualization" hidden aria-live="polite"></div>{% endif %}
+    {% if runner == 'offline' %}<div class="local-run-help"><b>Run locally</b><p>Run this code on your machine with the language's compiler or interpreter. Mwongozo does not execute native or server-side code inside the Flask process.</p><code>{{ 'gcc main.c -o app && ./app' if c.slug == 'c-fundamentals' else ('javac Main.java && java Main' if c.slug == 'java-programming-foundations' else ('g++ -std=c++20 main.cpp -o app && ./app' if c.slug == 'cpp-fundamentals' else ('psql -d your_database -f solution.sql' if 'postgres' in c.slug or c.slug == 'sql-postgresql-fundamentals' else 'Run the file using your course language runtime.')) ) }}</code></div>{% endif %}
+    <div class="workspace-footer"><span>{% if runner == 'python' %}Python runtime loads in an isolated worker; first use needs internet.{% else %}Drafts are saved in this browser.{% endif %}</span><button class="text-link" type="button" id="copy-editor">Copy code ↗</button></div>
+  </section>
+</div>
+<section class="workspace-bottom"><div><div class="eyebrow">REVIEW YOUR WORK</div><h2>Does your solution meet the brief?</h2><p>{{ lesson.expected }}</p></div><label class="completion-check"><input type="checkbox" data-progress-id="lab:{{ c.slug }}:{{ n }}" {% if ('lab:' ~ c.slug ~ ':' ~ n) in done %}checked{% endif %}><span class="custom-check"></span><span><b>Mark this lab complete</b><small>Only mark it when your solution meets the brief</small></span></label></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='lab.js') }}" defer></script>{% endblock %}

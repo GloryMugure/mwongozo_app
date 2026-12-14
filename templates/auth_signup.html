@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Create an account — Mwongozo{% endblock %}
+{% block section %}Create account{% endblock %}
+{% block body %}
+<section class="auth-layout">
+  <div class="auth-intro">
+    <div class="eyebrow"><span class="eyebrow-line"></span> YOUR LEARNING RECORD</div>
+    <h1>Make room for<br><em>steady progress.</em></h1>
+    <p class="hero-copy">Create an account to keep your courses, completed labs, exam results, project work and study notes together.</p>
+    <div class="auth-benefits"><div><b>One learning record</b><span>Pick up where you left off on this installation.</span></div><div><b>Your work stays yours</b><span>Notes, project links and results belong to your account.</span></div><div><b>No email setup required</b><span>This local installation stores accounts in its SQLite database.</span></div></div>
+  </div>
+  <form class="auth-card" method="post" action="{{ url_for('signup') }}" autocomplete="on">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <div class="auth-card-heading"><span class="auth-card-mark">m.</span><div><h2>Create your account</h2><p>It only takes a moment.</p></div></div>
+    <label for="display_name">Your name</label>
+    <input id="display_name" name="display_name" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Alex Kamau" value="{{ request.form.get('display_name', '') }}" required autofocus>
+    <label for="signup_email">Email address</label>
+    <input id="signup_email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required>
+    <label for="signup_password">Password</label>
+    <input id="signup_password" name="password" type="password" minlength="10" maxlength="1024" autocomplete="new-password" placeholder="At least 10 characters" required>
+    <label for="password_confirm">Confirm password</label>
+    <input id="password_confirm" name="password_confirm" type="password" minlength="10" maxlength="1024" autocomplete="new-password" placeholder="Enter it again" required>
+    <button class="button button-primary button-full auth-submit" type="submit">Create account <span>↗</span></button>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">Sign in</a></p>
+    <p class="auth-footnote">Passwords are stored as one-way hashes. Mwongozo never stores the plain-text password.</p>
+  </form>
+</section>
+{% endblock %}

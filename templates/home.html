@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Mwongozo — Programming study workspace{% endblock %}
+{% block section %}Overview{% endblock %}
+{% block body %}
+<section class="welcome-row">
+  <div class="welcome-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> COURSES · EXERCISES · PROJECTS</div>
+    <h1>Start with a concept.<br><em>Finish with working code.</em></h1>
+    <p class="hero-copy">Read a short explanation, try the exercise, then keep the result in your notes or portfolio. Choose a course or follow a skill map to plan what to study next.</p>
+    <div class="hero-actions">
+      {% if current_user %}<a class="button button-primary" href="{{ url_for('dashboard') }}">Open dashboard <span>↗</span></a>
+      {% else %}<a class="button button-primary" href="{{ url_for('signup') }}">Create your account <span>↗</span></a>{% endif %}
+      <a class="button button-quiet" href="{{ url_for('library') }}">Browse courses <span>↓</span></a>
+    </div>
+  </div>
+  <aside class="welcome-method" aria-label="How learning works">
+    <div class="method-heading"><span>A TYPICAL STUDY SESSION</span><span>01—03</span></div>
+    <ol>
+      <li><span>01</span><div><b>Study</b><small>Read the explanation and inspect an example.</small></div></li>
+      <li><span>02</span><div><b>Practise</b><small>Work through the lab and test your own solution.</small></div></li>
+      <li><span>03</span><div><b>Keep the result</b><small>Save your notes, submit a project and review later.</small></div></li>
+    </ol>
+    <div class="method-footer"><span>READ · PRACTISE · REVIEW</span></div>
+  </aside>
+</section>
+
+<section class="stat-strip" aria-label="Learning library statistics">
+  <div class="stat-item"><strong>{{ roadmap_count }}</strong><span>Learning roadmaps</span></div>
+  <div class="stat-item"><strong>{{ courses|length }}</strong><span>Structured courses</span></div>
+  <div class="stat-item"><strong>{{ total_labs }}</strong><span>Hands-on labs</span></div>
+  <div class="stat-item"><strong>{{ total_projects }}</strong><span>Portfolio projects</span></div>
+</section>
+
+<section class="section-block continue-section">
+  <div class="section-heading">
+    <div><div class="eyebrow">START WITH A SOLID BASE</div><h2>Begin with Python</h2></div>
+    <a class="text-link" href="{{ url_for('library') }}">View all courses <span>→</span></a>
+  </div>
+  <a class="continue-card" href="{{ url_for('course', c=python_course.slug) }}">
+    <div class="continue-icon">Py</div>
+    <div class="continue-content">
+      <div class="course-kicker">PYTHON <span class="kicker-dot"></span> {{ python_course.level }}</div>
+      <h3>{{ python_course.title }}</h3>
+      <p>{{ python_course.blurb }}</p>
+      <div class="continue-meta"><span>{{ python_course.lesson_count }} lessons</span><span>{{ python_course.lab_count }} practical labs</span><span>{{ python_course.project_count }} projects</span></div>
+      <div class="progress-track wide-progress"><span style="width:{{ course_pct(python_course) }}%"></span></div>
+    </div>
+    <div class="continue-end"><strong>{{ course_pct(python_course) }}%</strong><span>completed</span><span class="round-arrow">↗</span></div>
+  </a>
+</section>
+
+<section class="section-block" id="roadmaps">
+  <div class="section-heading">
+    <div><div class="eyebrow">ROADMAPS</div><h2>Pick a direction</h2><p class="section-subtitle">Browse the skills commonly used in a role, technology or area of software work.</p></div>
+    <span class="section-index">01 / ROADMAPS</span>
+  </div>
+  {% for group, names in groups.items() %}
+  <div class="roadmap-group">
+    <div class="group-heading"><h3>{{ group }}</h3><span>{{ '%02d'|format(names|length) }} paths</span></div>
+    <div class="roadmap-grid">
+      {% for n in names %}{% set s = slug(n) %}
+      <a class="roadmap-card searchable" href="{{ url_for('path', p=s) }}" data-search="{{ n|lower }} {{ group|lower }}">
+        <span class="roadmap-symbol symbol-{{ loop.index0 % 6 }}">{{ n[:2]|upper }}</span>
+        <span class="roadmap-info"><b>{{ n }}</b><small>{{ stages[s].values()|map('length')|sum }} checkpoints</small></span>
+        <span class="roadmap-progress">{{ path_pct(s) }}%</span>
+        <span class="roadmap-card-arrow">↗</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <div class="search-empty" id="search-empty-roadmaps" hidden>No matching roadmaps. Try another search term.</div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <div><div class="eyebrow">LEARN BY DOING</div><h2>Courses with room to practise</h2><p class="section-subtitle">Every lesson has an exercise. Larger projects bring several ideas together.</p></div>
+    <a class="text-link" href="{{ url_for('library') }}">Browse the library <span>→</span></a>
+  </div>
+  <div class="course-card-grid">
+    {% for c in courses[:6] %}
+    <a class="catalog-card searchable" href="{{ url_for('course', c=c.slug) }}" data-search="{{ (c.title ~ ' ' ~ c.category ~ ' ' ~ c.blurb)|lower }}">
+      <div class="catalog-top"><span class="catalog-tag">{{ c.category }}</span><span class="catalog-arrow">↗</span></div>
+      <h3>{{ c.title }}</h3><p>{{ c.blurb }}</p>
+      <div class="catalog-details"><span>{{ c.lesson_count }} lessons</span><span>{{ c.lab_count }} labs</span><span>{{ c.project_count }} projects</span></div>
+      <div class="catalog-progress"><span style="width:{{ course_pct(c) }}%"></span></div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

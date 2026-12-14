@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Final examination' if mode == 'final' else 'Module quiz' }} · {{ c.title }}{% endblock %}
+{% block section %}{{ c.title }} / Assessment{% endblock %}
+{% block body %}
+<a class="back-link" href="{{ url_for('course', c=c.slug) }}">← {{ c.title }}</a>
+<section class="assessment-hero"><div class="eyebrow"><span class="eyebrow-line"></span>{{ 'FINAL COURSE EXAM' if mode == 'final' else 'MODULE KNOWLEDGE CHECK' }}</div><h1>{{ 'Final course exam' if mode == 'final' else c.modules[module_index].title }}</h1><p class="hero-copy">{{ 'Complete every lesson and lab, then score at least 80% to earn the course certificate.' if mode == 'final' else 'Check what you remember from this module. You can review the answers and take the quiz again.' }}</p><div class="assessment-meta"><span>{{ questions|length }} questions</span><span>80% pass mark</span><span>Unlimited attempts</span></div></section>
+{% if result %}
+<section class="assessment-result {% if result.passed %}result-passed{% else %}result-retry{% endif %}"><div class="result-score">{{ result.percent }}<small>%</small></div><div><span class="eyebrow">{{ 'PASSED' if result.passed else 'NOT PASSED YET' }}</span><h2>{{ result.correct }} out of {{ result.total }} correct</h2><p>{{ 'Passed. ' + ('Your course certificate is now available.' if mode == 'final' else 'You can move on to the next module.') if result.passed else 'Read the explanations, revisit the lessons you missed and take the assessment again.' }}</p>{% if mode == 'final' and result.passed %}<a class="button button-primary" href="{{ url_for('certificate', c=c.slug) }}">View course certificate ↗</a>{% else %}<a class="button button-primary" href="{{ request.path }}">Try again →</a>{% endif %}</div></section>
+<div class="answer-review"><h2>Answer review</h2>{% for q in result.questions %}<article class="review-question"><div class="review-heading"><b>Question {{ loop.index }}</b><span class="status-pill {% if q.correct %}status-good{% else %}status-warn{% endif %}">{{ 'Correct' if q.correct else 'Review' }}</span></div><p>{{ q.prompt }}</p><p class="review-answer"><b>Your answer:</b> {% if q.chosen >= 0 and q.chosen < q.choices|length %}{{ q.choices[q.chosen] }}{% else %}Not answered{% endif %}</p><p class="review-answer"><b>Correct answer:</b> {{ q.choices[q.correct_index] }}</p><small>{{ q.explanation }}</small></article>{% endfor %}</div>
+{% else %}
+<form method="post" class="assessment-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+  {% for q in questions %}{% set question_index = loop.index0 %}<fieldset class="question-card"><legend><span class="question-number">{{ '%02d'|format(loop.index) }}</span>{{ q.prompt }}</legend><div class="question-options">{% for choice in q.choices %}<label><input type="radio" name="q{{ question_index }}" value="{{ loop.index0 }}" required><span class="option-radio"></span><span>{{ choice }}</span></label>{% endfor %}</div></fieldset>{% endfor %}
+  <div class="assessment-submit"><p>Take your time. Your attempt and score will be saved locally.</p><button class="button button-primary" type="submit">Submit assessment ↗</button></div>
+</form>
+{% endif %}
+{% endblock %}

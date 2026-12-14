@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Page not found — Mwongozo{% endblock %}
+{% block section %}Not found{% endblock %}
+{% block body %}
+<section class="empty-state"><div class="empty-code">404</div><h1>This path doesn't exist.</h1><p>The page may have moved, or the link may be out of date.</p><a class="button button-primary" href="{{ url_for('home') }}">Back to overview →</a></section>
+{% endblock %}
